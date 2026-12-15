@@ -54,15 +54,15 @@
 
 ```mermaid
 flowchart LR
-    A[User Input\nCLI arguments] --> B[Validate\nunits/ranges]
-    B -->|invalid| E[Error / Rejected\nno fake result]
-    B -->|valid transfer| C1[Transfer Model\njfet_model.py\nShockley + loop]
-    B -->|valid self-bias| C2[Self-Bias Solver\nself_bias.py\nquadratic + physical root]
-    C1 --> D[Results\nTable + Plot PNG\nID vs VGS]
-    C2 --> F{Region check\nVDS >= VGS-VP?}
-    F -->|yes| G[Valid Q-point\nIDQ,VGSQ,VDSQ]
-    F -->|no| H[WARNING\nmodel not applicable]
-    G --> I[Student Verify\nmanual calc + cases]
+    A[User Input<br/>CLI arguments] --> B[Validate<br/>units/ranges]
+    B -->|invalid| E[Error / Rejected<br/>no fake result]
+    B -->|valid transfer| C1[Transfer Model<br/>jfet_model.py<br/>Shockley + loop]
+    B -->|valid self-bias| C2[Self-Bias Solver<br/>self_bias.py<br/>quadratic + physical root]
+    C1 --> D[Results<br/>Table + Plot PNG<br/>ID vs VGS]
+    C2 --> F{Region check<br/>VDS >= VGS-VP?}
+    F -->|yes| G[Valid Q-point<br/>IDQ,VGSQ,VDSQ]
+    F -->|no| H[WARNING<br/>model not applicable]
+    G --> I[Student Verify<br/>manual calc + cases]
     H --> I
     D --> I
 ```
