@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>FET Bias & Q-Point Analyzer | Lab 06</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <script src="/static/vendor/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <div class="bg-orb orb-a"></div>
+  <div class="bg-orb orb-b"></div>
+  <header class="hero">
+    <div class="hero-inner">
+      <div>
+        <p class="eyebrow">ENG29 2121 • Lab 06 • Engineering Electronics</p>
+        <h1>FET Bias & <span class="accent">Q-Point</span> Analyzer</h1>
+        <p class="sub">วิเคราะห์ DC bias สำหรับ JFET / d-MOSFET / e-MOSFET (N-channel) — คำนวณจริงจากสมการ พร้อมกราฟจุดตัดและสถานะ operating region</p>
+      </div>
+      <div class="hero-badge">
+        <div class="badge-label">Coverage</div>
+        <div class="badge-value">EE01–EE09</div>
+        <div class="badge-note">9 circuits • 3 FET families</div>
+      </div>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="panel controls">
+      <div class="panel-head">
+        <div>
+          <p class="panel-kicker">1. เลือกวงจรและพารามิเตอร์</p>
+          <h2>Configuration</h2>
+        </div>
+        <button id="resetBtn" class="btn ghost" type="button" title="Reset to case defaults">Reset</button>
+      </div>
+
+      <div class="field">
+        <label for="caseSelect">กรณีศึกษา (EE01–EE09)</label>
+        <select id="caseSelect"></select>
+        <p id="caseHint" class="hint"></p>
+      </div>
+
+      <div class="grid2">
+        <div class="field">
+          <label>Device</label>
+          <div id="devicePill" class="pill">-</div>
+        </div>
+        <div class="field">
+          <label>Bias method</label>
+          <div id="biasPill" class="pill">-</div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+      <p class="group-title">Supply / Bias</p>
+      <div class="grid2">
+        <div class="field"><label for="vdd">VDD (V)</label><input id="vdd" type="number" step="0.1" /></div>
+        <div class="field" id="field-vgg"><label for="vgg">VG / VGG (V)</label><input id="vgg" type="number" step="0.1" /></div>
+        <div class="field" id="field-r1"><label for="r1">R1 (kΩ)</label><input id="r1" type="number" step="0.1" min="0" /></div>
+        <div class="field" id="field-r2"><label for="r2">R2 (kΩ)</label><input id="r2" type="number" step="0.1" min="0" /></div>
+        <div class="field"><label for="rd">RD (kΩ)</label><input id="rd" type="number" step="0.1" min="0" /></div>
+        <div class="field"><label for="rs">RS (kΩ)</label><input id="rs" type="number" step="0.1" min="0" /></div>
+        <div class="field" id="field-rg"><label for="rg">RG (kΩ) <span class="muted">(DC ideal IG≈0)</span></label><input id="rg" type="number" step="1" min="0" /></div>
+      </div>
+
+      <div class="divider"></div>
+      <p class="group-title">Device parameters</p>
+      <div class="grid2">
+        <div class="field" id="field-idss"><label for="idss">IDSS (mA)</label><input id="idss" type="number" step="0.1" min="0" /></div>
+        <div class="field" id="field-vp"><label for="vp">VP = VGS(off) (V)</label><input id="vp" type="number" step="0.1" /></div>
+        <div class="field" id="field-vt"><label for="vt">VT (V)</label><input id="vt" type="number" step="0.1" min="0" /></div>
+        <div class="field" id="field-k"><label for="k">K (mA/V²)</label><input id="k" type="number" step="0.1" min="0" /></div>
+      </div>
+
+      <button id="calcBtn" class="btn primary" type="button">คำนวณ Q-Point</button>
+      <p class="hint small">* ทุกค่าคำนวณสดจาก input ชุดนี้ (หน่วย: V, kΩ, mA, mA/V²)</p>
+    </section>
+
+    <section class="panel visual">
+      <div class="panel-head">
+        <div>
+          <p class="panel-kicker">2. วงจรและผลลัพธ์</p>
+          <h2>Circuit & Operating Point</h2>
+        </div>
+        <div id="statusBadge" class="status-badge neutral">Ready</div>
+      </div>
+
+      <div class="visual-grid">
+        <div class="schematic-card">
+          <div class="card-title-row">
+            <h3 id="schematicTitle">Circuit schematic</h3>
+            <span class="mini-tag" id="schematicTag">N-channel</span>
+          </div>
+          <div id="schematicWrap" class="schematic-wrap" aria-label="Circuit diagram"></div>
+          <p class="schematic-note" id="schematicNote"></p>
+        </div>
+
+        <div class="results-card">
+          <h3>Q-Point Results</h3>
+          <div class="metrics">
+            <div class="metric"><span class="metric-label">IDQ</span><span class="metric-value" id="m-idq">-</span><span class="metric-unit">mA</span></div>
+            <div class="metric"><span class="metric-label">VGSQ</span><span class="metric-value" id="m-vgsq">-</span><span class="metric-unit">V</span></div>
+            <div class="metric"><span class="metric-label">VDSQ</span><span class="metric-value" id="m-vdsq">-</span><span class="metric-unit">V</span></div>
+            <div class="metric"><span class="metric-label">VG</span><span class="metric-value" id="m-vg">-</span><span class="metric-unit">V</span></div>
+            <div class="metric"><span class="metric-label">VS</span><span class="metric-value" id="m-vs">-</span><span class="metric-unit">V</span></div>
+            <div class="metric"><span class="metric-label">VD</span><span class="metric-value" id="m-vd">-</span><span class="metric-unit">V</span></div>
+          </div>
+
+          <div class="equation-box">
+            <div class="eq-row"><span class="eq-label">Device eq.</span><code id="eq-device">-</code></div>
+            <div class="eq-row"><span class="eq-label">Bias eq.</span><code id="eq-bias">-</code></div>
+            <div class="eq-row"><span class="eq-label">Region</span><code id="eq-region">-</code></div>
+          </div>
+          <div id="messageBox" class="message info">เลือกกรณีศึกษาแล้วกด “คำนวณ Q-Point”</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel charts">
+      <div class="panel-head">
+        <div>
+          <p class="panel-kicker">3. กราฟเชิงวิศวกรรม (คำนวณจริง)</p>
+          <h2>Transfer / Bias Intersection & DC Load Line</h2>
+        </div>
+      </div>
+      <div class="charts-grid">
+        <div class="chart-card">
+          <div class="chart-title-row">
+            <h3>A. Transfer Characteristic + Bias Line</h3>
+            <span class="mini-tag">Q at intersection</span>
+          </div>
+          <div class="chart-wrap"><canvas id="transferChart"></canvas></div>
+          <p class="chart-note">แกน: VGS (V) vs ID (mA) — เส้นอุปกรณ์ตัดกับเส้น bias relation ที่จุด Q (VGSQ, IDQ)</p>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title-row">
+            <h3>B. DC Drain Load Line + Q-point</h3>
+            <span class="mini-tag">VDS–ID</span>
+          </div>
+          <div class="chart-wrap"><canvas id="loadChart"></canvas></div>
+          <p class="chart-note">แกน: VDS (V) vs ID (mA) — load line จาก VDD, RD, RS และจุด (VDSQ, IDQ)</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>Lab 06 — FET Bias & Q-Point Analyzer</span>
+    <span class="muted">ผลลัพธ์คำนวณจากสมการ N-channel DC model (Shockley / Square-law) • ตรวจ physical root + operating region</span>
+  </footer>
+
+  <script>
+    window.__CASES__ = {{ cases | tojson }};
+    window.__DEFAULTS__ = {{ defaults | tojson }};
+  </script>
+  <script src="/static/app.js"></script>
+</body>
+</html>

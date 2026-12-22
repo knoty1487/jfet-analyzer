@@ -1,10 +1,47 @@
-# JFET Analyzer (Lab 05)
+# JFET Analyzer → FET Q-Point Analyzer (Lab 05 + Lab 06)
+
+Label: ENG29 2121 งานเดี่ยว ต่อยอดจาก Lab 05 เป็น **Lab 06 Web UI — FET Bias & Q-Point Analyzer**
+
+## Lab 06 — เว็บวิเคราะห์ FET Bias & Q-Point (ใหม่)
+
+รองรับ N-channel 3 ตระกูล (JFET / d-MOSFET / e-MOSFET) และวงจรไบอัสครบ **EE01–EE09** พร้อมกราฟ Transfer+Bias intersection, DC Drain Load Line, วงจร SVG และการเตือน cutoff/region
+
+**วิธีเปิดระบบ:**
+
+```bash
+cd jfet-analyzer
+python -m pip install flask matplotlib numpy
+python app.py
+# เปิดเบราว์เซอร์ที่ http://127.0.0.1:5006
+```
+
+- เลือกกรณี EE01–EE09 จาก dropdown → แก้พารามิเตอร์ (หน่วย V, kΩ, mA, mA/V²) → ค่าผลลัพธ์/สมการ/สถานะ/วงจร/กราฟอัปเดตสด
+- Chart.js ถูกเก็บไว้ใน `static/vendor/` จึงใช้งานได้แม้ออฟไลน์
+- หลักฐานการใช้งาน Web UI จริง: [`screenshots/lab06/`](screenshots/lab06/) (12 ภาพ ครอบคลุม EE01–EE09, warning, cutoff, sensitivity)
+- รายงานตรวจสอบสมการ กราฟ ความไวพารามิเตอร์ และคำตอบสรุป: [`docs/lab06_validation.md`](docs/lab06_validation.md)
+
+โครงสร้างที่เพิ่มสำหรับ Lab 06:
+
+```text
+├─ app.py                       # Flask server + /api/analyze
+├─ src/fet_model.py             # ตัวแก้สมการ EE01–EE09 + จุดกราฟ + ตรวจ region
+├─ templates/index.html         # หน้า Web UI
+├─ static/style.css             # styling
+├─ static/app.js                # UI logic + schematic SVG + Chart.js
+├─ static/vendor/chart.umd.min.js
+├─ docs/lab06_validation.md     # หลักฐานวิศวกรรม + คำตอบสรุป Lab 06
+└─ screenshots/lab06/           # หลักฐานจากหน้าเว็บจริง
+```
+
+---
+
+## Lab 05 — N-channel JFET Transfer & Self-Bias (เดิม)
 
 โปรเจกต์นี้เป็นงานเดี่ยว Lab 05 (ENG29 2121) สำหรับวิเคราะห์ **N-channel JFET แบบ DC** 2 ส่วน:
 - **Transfer Characteristic** ด้วยสมการ Shockley
 - **Self-Bias DC Q-point** พร้อมตรวจเงื่อนไข saturation
 
-> ขอบเขต: N-channel JFET, DC เท่านั้น (ไม่รวม AC small-signal, MOSFET, เว็บแอป)
+> ขอบเขต Lab 05: N-channel JFET, DC เท่านั้น (ไม่รวม AC small-signal) — ส่วน MOSFET และเว็บแอปถูกเพิ่มใน Lab 06 ด้านบน
 
 ## Project structure
 
