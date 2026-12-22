@@ -43,7 +43,7 @@ h1 .accent{color:var(--teal)}
 .panel-kicker{margin:0 0 4px;font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--teal);text-transform:uppercase}
 .panel h2{margin:0;font-size:24px;color:var(--navy);font-family:"Space Grotesk","IBM Plex Sans Thai",sans-serif}
 
-.controls{padding-bottom:20px;position:sticky;top:14px}
+.controls{padding-bottom:20px}
 .controls .field{padding:0 22px;margin-top:14px}
 .field label{display:block;font-size:13px;font-weight:600;color:#2a3f54;margin-bottom:6px}
 .field input,.field select{width:100%;padding:11px 12px;border-radius:10px;border:1px solid #cfdce8;background:#fbfdff;color:var(--ink);font:inherit;font-size:14px;outline:none;transition:.15s border,.15s box-shadow}
@@ -94,10 +94,10 @@ h1 .accent{color:var(--teal)}
 .status-badge.warn{background:#fff8ea;color:#a06210;border-color:#f0dea9}
 .status-badge.bad{background:#fff1f1;color:#b04848;border-color:#f1d2d2}
 
-.charts{padding-bottom:22px}
+.charts{grid-column:1 / -1;padding-bottom:22px}
 .charts-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;padding:20px 22px 0}
 .chart-card{padding:16px}
-.chart-wrap{position:relative;height:360px;background:linear-gradient(180deg,#fcfeff,#f7fafc);border:1px solid #e1eaef;border-radius:12px;padding:10px}
+.chart-wrap{position:relative;height:420px;background:linear-gradient(180deg,#fcfeff,#f7fafc);border:1px solid #e1eaef;border-radius:12px;padding:10px}
 .chart-wrap canvas{width:100% !important;height:100% !important;display:block}
 .chart-note{margin:10px 2px 0;color:var(--muted);font-size:12px;line-height:1.7}
 

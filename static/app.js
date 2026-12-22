@@ -367,6 +367,45 @@
   let transferChart = null;
   let loadChart = null;
 
+  // Draw dashed guides + coordinate label at Q-point so the intersection is easy to read.
+  const qGuidePlugin = {
+    id: 'qGuides',
+    afterDatasetsDraw(chart, _args, opts) {
+      const q = opts && opts.q;
+      if (!q) return;
+      const xScale = chart.scales.x, yScale = chart.scales.y;
+      const px = xScale.getPixelForValue(q.x), py = yScale.getPixelForValue(q.y);
+      const area = chart.chartArea;
+      if (px < area.left || px > area.right || py < area.top || py > area.bottom) return;
+      const ctx = chart.ctx;
+      ctx.save();
+      ctx.setLineDash([5, 4]);
+      ctx.strokeStyle = 'rgba(23,58,90,0.45)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(px, area.bottom); ctx.lineTo(px, py); ctx.lineTo(area.left, py);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      const text = `Q (${fmtSmart(q.x)}, ${fmtSmart(q.y)})`;
+      ctx.font = '700 12px "IBM Plex Sans Thai", sans-serif';
+      const tw = ctx.measureText(text).width;
+      let lx = px + 12, ly = py - 16;
+      if (lx + tw + 10 > area.right) lx = px - tw - 20;
+      if (ly - 14 < area.top) ly = py + 24;
+      ctx.fillStyle = 'rgba(255,255,255,0.94)';
+      ctx.strokeStyle = '#bcd3e0';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(lx - 6, ly - 14, tw + 12, 20, 5);
+      else ctx.rect(lx - 6, ly - 14, tw + 12, 20);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#173a5a';
+      ctx.fillText(text, lx, ly);
+      ctx.restore();
+    }
+  };
+  Chart.register(qGuidePlugin);
+
   function makeChart(ctx, config) { return new Chart(ctx, config); }
 
   function buildTransferChart(data) {
@@ -382,7 +421,7 @@
     const ds = [
       { label:'Device transfer curve', data: transferData, showLine:true, borderColor:'#0a7f72', backgroundColor:'#0a7f72', pointRadius:0, borderWidth:3, tension:0.2, spanGaps:false },
       { label:'Bias relation line', data: biasData, showLine:true, borderColor:'#d8892a', backgroundColor:'#d8892a', pointRadius:0, borderWidth:2.5, borderDash:[8,5] },
-      { label:'Q-point', data: qData, showLine:false, pointRadius:6, pointHoverRadius:7, backgroundColor:'#173a5a', borderColor:'#fff', borderWidth:2 }
+      { label:'Q-point', data: qData, showLine:false, pointRadius:7, pointHoverRadius:9, backgroundColor:'#173a5a', borderColor:'#fff', borderWidth:2 }
     ];
 
     const config = {
@@ -391,12 +430,13 @@
       options:{
         responsive:true, maintainAspectRatio:false, animation:false,
         plugins:{
-          legend:{position:'bottom', labels:{boxWidth:14, usePointStyle:true}},
+          qGuides:{q: qData[0] || null},
+          legend:{position:'bottom', labels:{boxWidth:14, usePointStyle:true, font:{size:12}}},
           tooltip:{callbacks:{label:(c)=>`${c.dataset.label}: VGS=${fmtSmart(c.parsed.x)} V, ID=${fmtSmart(c.parsed.y)} mA`}}
         },
         scales:{
-          x:{title:{display:true,text:'VGS (V)'}, grid:{color:'#e6edf1'}, ticks:{maxTicksLimit:10}},
-          y:{title:{display:true,text:'ID (mA)'}, grid:{color:'#e6edf1'}, min:0, suggestedMax: Math.max(5, (data.idq_ma||0)*1.6, ...(transferData.map(p=>p.y||0))) }
+          x:{title:{display:true,text:'VGS (V)', font:{size:13, weight:'bold'}}, grid:{color:'#e6edf1'}, ticks:{maxTicksLimit:10, font:{size:12}}},
+          y:{title:{display:true,text:'ID (mA)', font:{size:13, weight:'bold'}}, grid:{color:'#e6edf1'}, min:0, ticks:{font:{size:12}}, suggestedMax: Math.max(5, (data.idq_ma||0)*1.6, ...(transferData.map(p=>p.y||0))) }
         }
       }
     };
@@ -413,22 +453,22 @@
 
     const ds = [
       { label:'DC drain load line', data: loadData, showLine:true, borderColor:'#3d6fa8', backgroundColor:'#3d6fa8', pointRadius:0, borderWidth:3 },
-      { label:'Q-point', data: qData, showLine:false, pointRadius:6, pointHoverRadius:7, backgroundColor:'#d46a4a', borderColor:'#fff', borderWidth:2 }
+      { label:'Q-point', data: qData, showLine:false, pointRadius:7, pointHoverRadius:9, backgroundColor:'#d46a4a', borderColor:'#fff', borderWidth:2 }
     ];
 
-    // add VDS axis marker line at VDSQ? no need; point is enough
     const config = {
       type:'scatter',
       data:{datasets:ds},
       options:{
         responsive:true, maintainAspectRatio:false, animation:false,
         plugins:{
-          legend:{position:'bottom', labels:{boxWidth:14, usePointStyle:true}},
+          qGuides:{q: qData[0] || null},
+          legend:{position:'bottom', labels:{boxWidth:14, usePointStyle:true, font:{size:12}}},
           tooltip:{callbacks:{label:(c)=>`${c.dataset.label}: VDS=${fmtSmart(c.parsed.x)} V, ID=${fmtSmart(c.parsed.y)} mA`}}
         },
         scales:{
-          x:{title:{display:true,text:'VDS (V)'}, grid:{color:'#e6edf1'}, min:0, suggestedMax: Math.max((data.vdd||0), (data.vdsq_v||0)+2, 5)},
-          y:{title:{display:true,text:'ID (mA)'}, grid:{color:'#e6edf1'}, min:0, suggestedMax: Math.max(2, (data.idq_ma||0)*1.8, ...loadData.map(p=>p.y||0)) }
+          x:{title:{display:true,text:'VDS (V)', font:{size:13, weight:'bold'}}, grid:{color:'#e6edf1'}, min:0, ticks:{font:{size:12}}, suggestedMax: Math.max((data.vdd||0), (data.vdsq_v||0)+2, 5)},
+          y:{title:{display:true,text:'ID (mA)', font:{size:13, weight:'bold'}}, grid:{color:'#e6edf1'}, min:0, ticks:{font:{size:12}}, suggestedMax: Math.max(2, (data.idq_ma||0)*1.8, ...loadData.map(p=>p.y||0)) }
         }
       }
     };
